@@ -2,6 +2,7 @@ from bigram_lm import *
 from typing import List
 import numpy as np
 from collections import Counter
+import random
 
 
 BEGIN_SYMBOL = "<S>"
@@ -78,16 +79,20 @@ def query_lm(lm, context: str, num_words_to_print = 5):
 
 def sample_word(lm, context_word: str):
     """
-    :param lm:
-    :param context_word:
-    :return: A randomly-sampled word to follow context_word according to the probabilities from lm.get_probability.
-    Hint: you'll want to use something like
-    import random
-    random.uniform(0, 1)
-    to get a random number, then follow the scheme described in the video for how to turn that random number
-    into a random word.
+    :param lm: The BigramLanguageModel
+    :param context_word: The word we are conditioning on
+    :return: A randomly-sampled word based on the model's probability distribution
     """
-    raise Exception("IMPLEMENT ME")
+    x = random.uniform(0, 1)
+    cumulative_probability = 0.0
+    vocabulary = lm.get_vocabulary()
+    for word in vocabulary:
+        prob = lm.get_probability(context_word, word)
+        cumulative_probability += prob
+        if cumulative_probability >= x:
+            return word
+    return list(vocabulary)[-1]
+
 
 
 def sample_sentence(lm, context_word: str):
@@ -112,7 +117,16 @@ def get_best_word(lm, context_word: str):
     :param context_word:
     :return: The best word to follow context_word according to the probabilities from lm.get_probability
     """
-    raise Exception("IMPLEMENT ME")
+    best_word = ""
+    best_probability = 0
+    vocabulary = lm.get_vocabulary()
+    for word in vocabulary:
+        probability = lm.get_probability(context_word, word)
+        if probability > best_probability:
+            best_word = word
+            best_probability = probability
+    print(best_probability) # Test if probability is actually highest
+    return best_word
 
 
 def get_best_sentence(lm, context_word: str):
@@ -142,8 +156,16 @@ if __name__ == "__main__":
     check_normalization(lm)
     query_lm(lm, "I like to")
     print(repr(get_best_sentence(lm, "I")))
+    print(repr(get_best_sentence(lm, "are")))
+    print(repr(get_best_sentence(lm, "was")))
+    print(repr(get_best_sentence(lm, "by")))
+    print(repr(get_best_sentence(lm, "he")))
+
     print(repr(sample_sentence(lm, "I")))
     print(repr(sample_sentence(lm, "I")))
     print(repr(sample_sentence(lm, "I")))
     print(repr(sample_sentence(lm, "You")))
     print(repr(sample_sentence(lm, "We")))
+    print(repr(sample_sentence(lm, "They")))
+    print(repr(sample_sentence(lm, "He")))
+    print(repr(sample_sentence(lm, "She")))
